@@ -1,0 +1,15 @@
+================ RESULTS ================
+True position      : Lat 45.0353 , Lon 7.6675
+Estimated position : Lat 45.0353 , Lon 7.6675 , Height about 90-100 m
+Mean error (simple ILS)   : about 5.7 m
+Mean error (weighted ILS) : about 5.4 m
+Mean GDOP                 : about 3.15
+Satellites per epoch      : 8
+Error of epoch 1 after each iteration (cold start):
+   1.66e+06 m  ->  95166 m  ->  324 m  ->  4.1 m  ->  4.1 m
+==========================================
+
+Note: Exact numbers change a little with the random noise, but the
+pattern is always the same - the error falls to a few metres within
+5 iterations, and the weighted solution is slightly better than the
+simple one, as reported in the paper.
