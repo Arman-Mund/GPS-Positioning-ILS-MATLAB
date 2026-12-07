@@ -34,11 +34,19 @@ num_iter   = 5;              % ILS iterations per epoch (paper tested 5 and 10)
 cn0_limit  = 37;             % satellites below this C/N0 are removed (dB-Hz)
 clock_true = 2500;           % true receiver clock error, in metres
 
-% One row per satellite: a fixed, well-spread set of 8 satellites,
-% like the paper where at least 6 satellites were always in view.
-base_az = [10  70 130 190 250 310  45 225];     % azimuth (degrees)
-base_el = [35  60  40  70  30  55  75  45];     % elevation (degrees)
-base_cn0 = [42  48  39  50  44  47  38  45];    % C/N0 of each satellite
+% 13 satellites in total, well spread in the sky. They are ordered so
+% that even the first 6 alone are nicely spread out.
+base_az  = [0 60 120 180 240 300 30 90 150 210 270 330 200]; % azimuth (deg)
+base_el  = [30 55  35  65  30  50 80 25  75  45  70  25  80]; % elevation (deg)
+base_cn0 = [44 48  42  50  43  47 49 41  46  45  48  42  47]; % C/N0 of each satellite
+
+% The number of visible satellites changes with time, like in the
+% paper: minimum 6, mostly 7, maximum 13. One value for each block of
+% 200 epochs - the count stays fixed inside a block, then a satellite
+% comes into view or goes out of view and the count changes.
+% Note the drop from 13 to 6 in the middle: in the paper exactly this
+% made GDOP jump up (their example: GDOP 1.58 to 5.22).
+sat_pattern = [7 8 7 6 7 9 13 6 7 8 7];
 
 % ------------------ Convert true position to X, Y, Z ---------------------
 % GPS works in ECEF coordinates: X, Y, Z from the centre of the Earth.
@@ -77,7 +85,9 @@ for epoch = 1:num_epochs
     % ---------- Step 1: Create sample satellite data for this epoch -----
     % In the paper this data came from the receiver log (structures
     % SatPos and ObsL1CA). Here we generate the same kind of data.
-    num_sat = length(base_az);
+    % How many satellites are visible in this block of epochs?
+    block = ceil(epoch / 200);
+    num_sat = sat_pattern(block);
     sat_pos = zeros(num_sat, 3);
     rho_obs = zeros(num_sat, 1);         % observed pseudoranges
     cn0     = zeros(num_sat, 1);         % C/N0 of each satellite

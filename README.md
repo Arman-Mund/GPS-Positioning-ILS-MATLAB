@@ -47,7 +47,7 @@ No toolboxes are needed.
 
 The paper collected 2,122 epochs of real data with a SAT-SURF receiver at Lingotto Campus, Turin. **That data file was never published**, so it cannot be downloaded.
 
-Therefore this code **creates sample GPS measurements** — 8 well-spread satellites, 2,122 epochs, pseudoranges with realistic noise (weaker signal = more noise) — around the **same true position the paper used: Lat 45.0353°, Lon 7.6675°**. The positioning algorithm that runs on this data is the paper's algorithm, unchanged.
+Therefore this code **creates sample GPS measurements** — 2,122 epochs, pseudoranges with realistic noise (weaker signal = more noise), and a satellite count that changes with time just like in the paper: **minimum 6, mostly 7, maximum 13** (one count per block of 200 epochs, including a drop from 13 to 6, which makes GDOP jump up — the same effect the paper describes) — around the **same true position the paper used: Lat 45.0353°, Lon 7.6675°**. The positioning algorithm that runs on this data is the paper's algorithm, unchanged.
 
 This part is clearly marked in the code ("Step 1: Create sample satellite data"). If a real receiver log is ever available, only that step changes — it would read the satellite positions and pseudoranges from the log (`SatPos` / `ObsL1CA` structures in the paper) instead of generating them. Everything after it stays the same.
 
@@ -58,10 +58,11 @@ Running the code gives approximately (exact values vary slightly with the random
 | Result | Value |
 |---|---|
 | Estimated position | Lat 45.0353°, Lon 7.6675° (true: 45.0353°, 7.6675°) |
-| Mean error — simple ILS | ≈ 5.7 m |
-| Mean error — weighted ILS | ≈ 5.4 m (slightly better, as in the paper) |
-| Mean GDOP | ≈ 3.15 |
-| Cold start, epoch 1 | error falls 1,659 km → 95 km → 324 m → **4.1 m** in 5 iterations |
+| Mean error — simple ILS | ≈ 3.7 m |
+| Mean error — weighted ILS | ≈ 3.6 m (slightly better, as in the paper) |
+| Satellites per epoch | 6 to 13, mostly 7 (same as the paper) |
+| Mean GDOP | ≈ 2.74 — about 1.9 with 13 satellites, about 3.4 with 6 |
+| Cold start, epoch 1 | error falls 1,635 km → 90 km → 277 m → **4.0 m** in 5 iterations |
 
 Plots (in `results/`):
 
